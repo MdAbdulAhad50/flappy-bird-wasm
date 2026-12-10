@@ -1,0 +1,56 @@
+name: Build and deploy Flappy Bird
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Emscripten
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.64
+
+      - name: Compile C to WebAssembly
+        run: |
+          mkdir -p web
+          emcc src/game.c -O2 \
+            -s WASM=1 \
+            -s MODULARIZE=0 \
+            -s EXPORT_NAME=Module \
+            -s EXPORTED_FUNCTIONS='["_main","_game_init","_game_start","_game_flap","_game_update","_game_bird_y","_game_bird_angle","_game_pipe_x","_game_pipe_gap_y","_game_score","_game_state","_game_pipe_count","_game_ground_height","_game_bird_x","_game_pipe_width","_game_gap_height"]' \
+            -s EXPORTED_RUNTIME_METHODS='["cwrap"]' \
+            -s ALLOW_MEMORY_GROWTH=1 \
+            -s ENVIRONMENT=web \
+            -o web/game.js
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

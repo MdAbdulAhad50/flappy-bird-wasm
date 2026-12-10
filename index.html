@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#70c5ce">
+  <meta name="description" content="A Flappy Bird-style browser game powered by C and WebAssembly.">
+  <title>Flappy Bird — C / WebAssembly</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-bird">●</span> FLAPPY BIRD</div>
+      <div class="powered">POWERED BY C + WEBASSEMBLY</div>
+    </header>
+    <section class="game-shell" aria-label="Flappy Bird game">
+      <div class="game-frame">
+        <canvas id="game" width="480" height="640" aria-label="Flappy Bird game canvas"></canvas>
+        <div id="loading" class="overlay">
+          <div class="loading-card"><div class="spinner"></div><strong>Loading game...</strong><small>Preparing WebAssembly</small></div>
+        </div>
+      </div>
+      <div class="below">
+        <div class="score-chip">BEST <strong id="best">0</strong></div>
+        <p id="hint">Tap, click, or press SPACE to fly</p>
+        <div class="score-chip">SCORE <strong id="score">0</strong></div>
+      </div>
+    </section>
+    <footer>
+      <span>SPACE / ↑ / W · CLICK · TAP</span>
+      <span>Built with C and WebAssembly</span>
+    </footer>
+  </main>
+  <script>
+    var Module = {
+      locateFile: function(path) { return path; },
+      onRuntimeInitialized: function() {
+        window.dispatchEvent(new Event("wasm-ready"));
+      }
+    };
+  </script>
+  <script src="game.js"></script>
+  <script src="game-ui.js"></script>
+</body>
+</html>
